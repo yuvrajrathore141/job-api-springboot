@@ -1,3 +1,4 @@
+
 package com.yuvraj.jobapi.repository;
 
 import com.yuvraj.jobapi.model.Job;
@@ -6,5 +7,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface JobRepository extends JpaRepository<Job, Integer> {
-    Page<Job> findByCompanyName(String companyName, Pageable pageable);
+
+    Page<Job> findByCompany_CompanyNameContainingIgnoreCase(
+            String companyName,
+            Pageable pageable
+    );
 }

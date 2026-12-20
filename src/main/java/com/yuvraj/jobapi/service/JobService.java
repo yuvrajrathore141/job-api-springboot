@@ -1,103 +1,161 @@
+
 package com.yuvraj.jobapi.service;
+
 import com.yuvraj.jobapi.dto.AllJobResponse;
 import com.yuvraj.jobapi.dto.CreateJobRequest;
 import com.yuvraj.jobapi.dto.JobDetailResponse;
 import com.yuvraj.jobapi.dto.UpDateJobRequest;
 import com.yuvraj.jobapi.exception.JobNotFoundException;
 import com.yuvraj.jobapi.model.Job;
+import com.yuvraj.jobapi.model.Company;
 import com.yuvraj.jobapi.repository.JobRepository;
+import com.yuvraj.jobapi.repository.CompanyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import java.util.Optional;
-
 
 @Service
 public class JobService {
 
-        private JobRepository jobRepository;
-        public JobService(JobRepository jobRepository) {this.jobRepository = jobRepository;}
+    private final JobRepository jobRepository;
+    private final CompanyRepository companyRepository;
 
-        //getAllJobs
-        public Page<AllJobResponse> getAllJobs(Pageable pageable, String search) {
-            if(search == null) {
-                return jobRepository.findAll(pageable).map(this::toGetAllJobs);
-            }else{
-                return jobRepository.findByCompanyName(search , pageable).map(this::toGetAllJobs);
-            }
+    public JobService(
+            JobRepository jobRepository,
+            CompanyRepository companyRepository) {
 
-        }
-        public AllJobResponse toGetAllJobs(Job job) {
-            AllJobResponse jobResponse = new AllJobResponse();
-            jobResponse.setJobId(job.getJobId());
-            jobResponse.setJobTitle(job.getJobTitle());
-            jobResponse.setCompanyName(job.getCompanyName());
-            jobResponse.setSalary(job.getSalary());
-            return jobResponse;
-        }
-        public JobDetailResponse tojobDetailResponse(Job job){
-            JobDetailResponse jobDetailResponse = new JobDetailResponse();
-            jobDetailResponse.setJobId(job.getJobId());
-            jobDetailResponse.setJobTitle(job.getJobTitle());
-            jobDetailResponse.setJobDescription(job.getJobDescription());
-            jobDetailResponse.setSalary(job.getSalary());
-            jobDetailResponse.setCompanyName(job.getCompanyName());
-            jobDetailResponse.setCompanyAddress(job.getCompanyAddress());
-            return jobDetailResponse;
-        }
-        public Job tocreateJob(CreateJobRequest createJobRequest) {
-            Job job = new Job();
-            job.setJobTitle(createJobRequest.getJobTitle());
-            job.setJobDescription(createJobRequest.getJobDescription());
-            job.setSalary(createJobRequest.getSalary());
-            job.setCompanyName(createJobRequest.getCompanyName());
-            job.setCompanyAddress(createJobRequest.getCompanyAddress());
-            return job;
-        }
-        public Job toupdateJob(UpDateJobRequest upDateJobRequest) {
-            Job job = new Job();
-            job.setJobTitle(upDateJobRequest.getJobTitle());
-            job.setJobDescription(upDateJobRequest.getJobDescription());
-            job.setSalary(upDateJobRequest.getSalary());
-            job.setCompanyName(upDateJobRequest.getCompanyName());
-            job.setCompanyAddress(upDateJobRequest.getCompanyAddress());
-            return job;
-        }
-        //addJob
-        public JobDetailResponse addJob(CreateJobRequest createJobRequest) {
-            return tojobDetailResponse(
-                    jobRepository.save(
-                            tocreateJob(createJobRequest)
-                    )
-            );
+        this.jobRepository = jobRepository;
+        this.companyRepository = companyRepository;
+    }
+
+    // Get All Jobs
+    public Page<AllJobResponse> getAllJobs(
+            Pageable pageable, String search) {
+
+        if (search == null || search.isBlank()) {
+            return jobRepository.findAll(pageable)
+                    .map(this::toGetAllJobs);
         }
 
-        //findById
-        public JobDetailResponse findById(Integer id) {
-            Optional<Job> optionalJob = jobRepository.findById(id);
-            Job job = optionalJob.orElseThrow(
-                    () -> new JobNotFoundException("Job not found with id " + id)
-            );
-            return tojobDetailResponse(job);
-        }
+        return jobRepository
+                .findByCompany_CompanyNameContainingIgnoreCase(
+                        search, pageable)
+                .map(this::toGetAllJobs);
+    }
 
+    // Convert Job to AllJobResponse
+    public AllJobResponse toGetAllJobs(Job job) {
 
-        //deleteJobById Method
-        public Boolean deleteJobById(int id){
-            jobRepository.findById(id).orElseThrow(
-                    () -> new JobNotFoundException("Job not found with id " + id)
-            );
-            jobRepository.deleteById(id);
-                    return true;
-        }
-        //updateJobById Method
-        public Boolean updateJob(UpDateJobRequest  upDateJobRequest) {
-            Job job = toupdateJob(upDateJobRequest);
-            jobRepository.findById(job.getJobId()).orElseThrow(
-                    () -> new JobNotFoundException("Job not found with id " + job.getJobId())
-            );
-            jobRepository.save(job);
-            return true;
-        }
+        AllJobResponse response = new AllJobResponse();
 
+        response.setJobId(job.getJobId());
+        response.setJobTitle(job.getJobTitle());
+        response.setSalary(job.getSalary());
+        response.setCompanyName(
+                job.getCompany().getCompanyName());
+
+        return response;
+    }
+
+    // Convert Job to JobDetailResponse
+    public JobDetailResponse tojobDetailResponse(Job job) {
+
+        JobDetailResponse response = new JobDetailResponse();
+
+        response.setJobId(job.getJobId());
+        response.setJobTitle(job.getJobTitle());
+        response.setJobDescription(job.getJobDescription());
+        response.setSalary(job.getSalary());
+
+        response.setCompanyName(
+                job.getCompany().getCompanyName());
+
+        response.setCompanyAddress(
+                job.getCompany().getCompanyAddress());
+
+        return response;
+    }
+
+    // Convert CreateJobRequest to Job
+    public Job tocreateJob(CreateJobRequest request) {
+
+        Job job = new Job();
+
+        job.setJobTitle(request.getJobTitle());
+        job.setJobDescription(request.getJobDescription());
+        job.setSalary(request.getSalary());
+
+        Company company = companyRepository
+                .findById(request.getCompanyId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Company not found with id "
+                                        + request.getCompanyId()));
+
+        job.setCompany(company);
+
+        return job;
+    }
+
+    // Add Job
+    public JobDetailResponse addJob(CreateJobRequest request) {
+
+        Job job = tocreateJob(request);
+
+        Job savedJob = jobRepository.save(job);
+
+        return tojobDetailResponse(savedJob);
+    }
+
+    // Find Job By ID
+    public JobDetailResponse findById(Integer id) {
+
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() ->
+                        new JobNotFoundException(
+                                "Job not found with id " + id));
+
+        return tojobDetailResponse(job);
+    }
+
+    // Delete Job By ID
+    public Boolean deleteJobById(int id) {
+
+        Job job = jobRepository.findById(id)
+                .orElseThrow(() ->
+                        new JobNotFoundException(
+                                "Job not found with id " + id));
+
+        jobRepository.delete(job);
+
+        return true;
+    }
+
+    // Update Job
+    public Boolean updateJob(UpDateJobRequest request) {
+
+        Job existingJob = jobRepository.findById(
+                        request.getJobId())
+                .orElseThrow(() ->
+                        new JobNotFoundException(
+                                "Job not found with id "
+                                        + request.getJobId()));
+
+        Company company = companyRepository.findById(
+                        request.getCompanyId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Company not found with id "
+                                        + request.getCompanyId()));
+
+        existingJob.setJobTitle(request.getJobTitle());
+        existingJob.setJobDescription(
+                request.getJobDescription());
+        existingJob.setSalary(request.getSalary());
+        existingJob.setCompany(company);
+
+        jobRepository.save(existingJob);
+
+        return true;
+    }
 }

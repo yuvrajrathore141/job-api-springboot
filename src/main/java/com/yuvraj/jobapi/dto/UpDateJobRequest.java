@@ -7,17 +7,20 @@ import jakarta.validation.constraints.Positive;
 public class UpDateJobRequest {
     @Positive
     private int jobId;
+
     @NotBlank
     private String jobTitle;
+
     @NotBlank
     private String jobDescription;
+
     @NotNull
     @Positive
     private Double salary;
-    @NotBlank
-    private String companyName;
-    @NotBlank
-    private String companyAddress;
+
+    @NotNull
+    @Positive
+    private Integer companyId;
 
     public UpDateJobRequest(){}
 
@@ -32,10 +35,11 @@ public class UpDateJobRequest {
     public Double getSalary() {
         return salary;
     }
-    public String getCompanyName() {
-        return companyName;
-    }
-    public String getCompanyAddress() {
-        return companyAddress;
-    }
+    public Integer getCompanyId() {return companyId;}
+
+    public void setJobId(int jobId) {this.jobId = jobId;}
+    public void setJobTitle(String jobTitle) {this.jobTitle = jobTitle;}
+    public void setJobDescription(String jobDescription) {this.jobDescription = jobDescription;}
+    public void setSalary(Double salary) {this.salary = salary;}
+    public void setCompanyId(Integer companyId) {this.companyId = companyId;}
 }

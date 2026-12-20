@@ -1,22 +1,22 @@
 package com.yuvraj.jobapi.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import com.yuvraj.jobapi.model.Company;
+import jakarta.validation.constraints.*;
 
 public class CreateJobRequest {
     @NotBlank
     private String jobTitle;
+
     @NotBlank
     private String jobDescription;
+
     @NotNull
     @Positive
     private Double salary;
-    @NotBlank
-    private String companyName;
-    @NotBlank
-    private String companyAddress;
+
+    @NotNull
+    @Positive
+    private Integer companyId;
 
     public CreateJobRequest(){}
 
@@ -30,12 +30,12 @@ public class CreateJobRequest {
     public Double getSalary() {
         return salary;
     }
-    public String getCompanyName() {
-        return companyName;
-    }
-    public String getCompanyAddress() {
-        return companyAddress;
-    }
+    public Integer getCompanyId() {return companyId;}
+
+    public void setCompanyId(Integer companyId) {this.companyId = companyId;}
+    public void setJobTitle(String jobTitle) {this.jobTitle = jobTitle;}
+    public void setJobDescription(String jobDescription) {this.jobDescription = jobDescription;}
+    public void setSalary(Double salary) {this.salary = salary;}
 
 
 
