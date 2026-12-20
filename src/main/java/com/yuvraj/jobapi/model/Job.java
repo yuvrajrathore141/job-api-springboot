@@ -1,8 +1,5 @@
 package com.yuvraj.jobapi.model;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
 
 
 @Entity
@@ -14,8 +11,10 @@ public class Job {
         private String jobTitle;
         private String jobDescription;
         private Double salary;
-        private String companyName;
-        private String companyAddress;
+
+        @ManyToOne
+        @JoinColumn(name = "company_id")
+        private Company company;
 
         public Job() {}
 
@@ -32,11 +31,8 @@ public class Job {
         public Double getSalary() {
             return salary;
         }
-        public String getCompanyName() {
-            return companyName;
-        }
-        public String getCompanyAddress() {
-            return companyAddress;
+        public Company getCompany() {
+            return company;
         }
 
 
@@ -53,16 +49,13 @@ public class Job {
         public void setSalary(Double salary) {
             this.salary = salary;
         }
-        public void setCompanyName(String companyName) {
-            this.companyName = companyName;
-        }
-        public void setCompanyAddress(String companyAddress) {
-            this.companyAddress = companyAddress;
+        public void setCompany(Company company) {
+            this.company = company;
         }
 
 
         @Override
         public String toString() {
-            return "ID: " + jobId + " Title: " + jobTitle + " Description: " + jobDescription +" Salary: " + salary + " Company: " + companyName + " Address: " + companyAddress;
+            return "ID: " + jobId + " Title: " + jobTitle + " Description: " + jobDescription +" Salary: " + salary + " Company: " + company;
         }
 }
