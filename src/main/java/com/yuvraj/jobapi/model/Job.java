@@ -1,6 +1,9 @@
 package com.yuvraj.jobapi.model;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 
 @Entity
 public class Job {
@@ -15,6 +18,9 @@ public class Job {
         @ManyToOne
         @JoinColumn(name = "company_id")
         private Company company;
+
+        @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)
+        private List<Application> applications = new ArrayList<>();
 
         public Job() {}
 
@@ -34,6 +40,9 @@ public class Job {
         public Company getCompany() {
             return company;
         }
+        public List<Application> getApplications() {
+            return applications;
+        }
 
 
         //SetJobValue
@@ -51,6 +60,9 @@ public class Job {
         }
         public void setCompany(Company company) {
             this.company = company;
+        }
+        public void setApplications(List<Application> applications) {
+            this.applications = applications;
         }
 
 
