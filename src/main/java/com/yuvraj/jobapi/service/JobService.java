@@ -5,6 +5,7 @@ import com.yuvraj.jobapi.dto.AllJobResponse;
 import com.yuvraj.jobapi.dto.CreateJobRequest;
 import com.yuvraj.jobapi.dto.JobDetailResponse;
 import com.yuvraj.jobapi.dto.UpDateJobRequest;
+import com.yuvraj.jobapi.exception.CompanyNotFoundException;
 import com.yuvraj.jobapi.exception.JobNotFoundException;
 import com.yuvraj.jobapi.model.Job;
 import com.yuvraj.jobapi.model.Company;
@@ -52,7 +53,7 @@ public class JobService {
         response.setJobTitle(job.getJobTitle());
         response.setSalary(job.getSalary());
         response.setCompanyName(
-                job.getCompany().getCompanyName());
+                job.getCompany() != null ? job.getCompany().getCompanyName() : null);
 
         return response;
     }
@@ -68,10 +69,10 @@ public class JobService {
         response.setSalary(job.getSalary());
 
         response.setCompanyName(
-                job.getCompany().getCompanyName());
+                job.getCompany() != null ? job.getCompany().getCompanyName() : null);
 
         response.setCompanyAddress(
-                job.getCompany().getCompanyAddress());
+                job.getCompany() != null ? job.getCompany().getCompanyAddress() : null);
 
         return response;
     }
@@ -88,7 +89,7 @@ public class JobService {
         Company company = companyRepository
                 .findById(request.getCompanyId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new CompanyNotFoundException(
                                 "Company not found with id "
                                         + request.getCompanyId()));
 
@@ -144,7 +145,7 @@ public class JobService {
         Company company = companyRepository.findById(
                         request.getCompanyId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new CompanyNotFoundException(
                                 "Company not found with id "
                                         + request.getCompanyId()));
 

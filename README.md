@@ -19,12 +19,12 @@ A RESTful Job Management API built using **Spring Boot**, **Spring Data JPA**, a
 
 ## Features
 
-- Create a Job
-- Get all Jobs (with pagination)
+- Create, read, update, and delete Companies
+- Create a Job (linked to a Company)
+- Get all Jobs (with pagination, sorting, and company-name search)
 - Get Job by ID
 - Update Job
-- Delete Job
-- Search Job by Title *(service layer ready, REST endpoint in progress)*
+- Delete Job (and cascade-delete Jobs when a Company is deleted)
 - Request validation on Create/Update
 - Centralized exception handling with structured error responses
 
@@ -89,11 +89,14 @@ and returned as a structured ErrorResponse.
 
 - `CreateJobRequest` — validated with `@NotBlank`, `@NotNull`, `@Positive`
 - `UpDateJobRequest` — validated with `@NotBlank`, `@NotNull`, `@Positive`
+- `CreateCompanyRequest` — validated with `@NotBlank`
+- `UpdateCompanyRequest` — validated with `@NotNull`, `@Positive`, `@NotBlank`
 
 ### Response DTOs
 
-- `AllJobResponse` — lightweight summary (id, title, company, salary)
-- `JobDetailResponse` — full job detail
+- `AllJobResponse` — lightweight job summary (`jobId`, `jobTitle`, `companyName`, `salary`)
+- `JobDetailResponse` — full job detail including company name and address
+- `CompanyResponse` — company details with its list of associated job summaries (`AllJobResponse`)
 
 The API communicates only through DTOs while entities remain internal to the application.
 
@@ -102,6 +105,7 @@ The API communicates only through DTOs while entities remain internal to the app
 ## Exception Handling
 
 - `JobNotFoundException` — thrown when a job ID doesn't exist (get/update/delete)
+- `CompanyNotFoundException` — thrown when a company ID doesn't exist
 - `GlobalExceptionHandler` — `@ControllerAdvice` that maps exceptions to proper HTTP status codes
 - `ErrorResponse` — consistent JSON error shape: `message`, `status`, `timestamp`
 
@@ -120,13 +124,25 @@ GET /jobs?page=0&size=5&sort=jobTitle,asc
 
 ## REST Endpoints
 
+### Jobs
+
 | Method | Endpoint | Description |
 |---------|----------|-------------|
-| GET | `/jobs` | Get all jobs (paginated) |
+| GET | `/jobs` | Get all jobs (paginated, sorted, searchable by company name) |
 | GET | `/jobs/{id}` | Get job by ID |
 | POST | `/jobs` | Create new job (validated) |
 | PUT | `/jobs` | Update job (validated) |
 | DELETE | `/jobs/{id}` | Delete job |
+
+### Companies
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/companies` | Get all companies with their jobs |
+| GET | `/companies/{id}` | Get company by ID with its jobs |
+| POST | `/companies` | Create new company (validated) |
+| PUT | `/companies` | Update company (validated) |
+| DELETE | `/companies/{id}` | Delete company (cascade-deletes its jobs) |
 
 ---
 
@@ -147,6 +163,7 @@ GET /jobs?page=0&size=5&sort=jobTitle,asc
 - Bean Validation
 - Global Exception Handling
 - Pagination & Sorting
+- JPA Entity Relationships (`@OneToMany` / `@ManyToOne`, `CascadeType.ALL`, `orphanRemoval`)
 
 ---
 
